@@ -83,9 +83,15 @@ try {
   await choose([fixtures+'cn.png']);
   assert(await p.locator('#duplicate').isVisible());
   await click('confirm');assert.match(await get('title'),/相同单号/);await click('cancel');
+  assert.equal(await p.locator('#rows tr').count(),5);
+  await p.locator('.remove').last().click();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('#rows tr').count(),5);
   await p.locator('.remove').last().click();await click('accept');
+  await p.locator('#rows tr').nth(4).waitFor({state:'detached'});
   assert.equal(await p.locator('#rows tr').count(),4);
   await click('clear');await click('accept');
+  await p.locator('#home').waitFor({state:'visible'});
   assert(await p.locator('#home').isVisible());
   console.log('Manual review, partial and full download, duplicates, edit invalidation, cleanup passed.');
   const bad=(name,buffer,mimeType='image/jpeg')=>({name,buffer,mimeType});

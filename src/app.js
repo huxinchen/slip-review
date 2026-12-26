@@ -28,12 +28,20 @@ function dialog(title,body,ok='知道了',ask=false){
   $('body').replaceChildren(typeof body==='string'?node('p','',body):body);
   $('cancel').hidden=!ask;
   $('accept').textContent=ok;
-  modal.returnValue='';
-  modal.showModal();
-  return new Promise(resolve=>modal.addEventListener('close',()=>resolve(modal.returnValue==='yes'),{once:true}));
+  // A native close event can arrive after the next dialog has already opened.
+  // Settle this decision in the click or Escape handler that owns it.
+  return new Promise(resolve=>{
+    const finish=accepted=>{
+      modal.close();
+      $('body').replaceChildren();
+      resolve(accepted);
+    };
+    $('cancel').onclick=$('close').onclick=()=>finish(false);
+    $('accept').onclick=()=>finish(true);
+    modal.oncancel=event=>{event.preventDefault();finish(false);};
+    modal.showModal();
+  });
 }
-$('cancel').onclick=$('close').onclick=()=>modal.close('no');
-$('accept').onclick=()=>modal.close('yes');
 $('help').onclick=()=>{
   dialog('使用说明',$('guide').content.cloneNode(true));
   $('licenses').onclick=async()=>{
