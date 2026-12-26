@@ -1,0 +1,26 @@
+{
+  "name": "slip-review",
+  "version": "1.0.0",
+  "description": "Browser-based receipt OCR, manual review and Excel export. Works offline.",
+  "license": "MIT",
+  "repository": "github:huxinchen/slip-review",
+  "engines": { "node": ">=22.13.0" },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/fields.test.mjs",
+    "e2e": "node tests/browser.mjs",
+    "test:layouts": "node tests/layout.mjs",
+    "screenshots": "node tests/look.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "onnxruntime-web": "1.23.2",
+    "pdfjs-dist": "5.4.624"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.57.0"
+  }
+}

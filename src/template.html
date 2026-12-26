@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src <!--POLICY-->blob: data:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>单据复核　图片、PDF 转 Excel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23008070'/%3E%3Cpath d='M8 16l6 6 11-12' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <defs><linearGradient id="logo" x2=".85" y2="1"><stop stop-color="#13b795"/><stop offset="1" stop-color="#007366"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="url(#logo)"/>
+        <g stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none">
+          <path d="M21 29h-9a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v6M15 16h9M15 21h4"/>
+          <path d="m21 26 3.5 3.5L32 22" stroke-width="3"/>
+        </g>
+      </svg>
+      <span>单据复核</span><small>免费试用</small>
+    </div>
+    <div class="row top-actions">
+      <span class="safe"><i data-icon="shield"></i>文件仅在本机处理</span>
+      <button class="plain" id="help"><i data-icon="help"></i>使用说明</button>
+    </div>
+  </div>
+</header>
+<input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden>
+<main>
+  <noscript>请用新版 Chrome 或 Edge 打开此页面，并允许 JavaScript 运行。</noscript>
+  <div class="notices" id="notices" role="alert" hidden>
+    <i data-icon="alert"></i><div id="messages"></div>
+    <button class="plain icon" id="dismiss" aria-label="关闭提示"><i data-icon="close"></i></button>
+  </div>
+  <section id="home">
+    <div class="intro">
+      <h1>单据转 <em>Excel</em></h1>
+      <p>自动提取单号、日期和金额，对照原件核对后导出表格。</p>
+    </div>
+    <div id="drop">
+      <svg class="art" aria-hidden="true" viewBox="0 0 260 124" fill="none">
+        <defs>
+          <linearGradient id="sheet" x1=".18" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9f5ff"/></linearGradient>
+          <linearGradient id="land" x2=".95" y2=".8"><stop stop-color="#54c9ae"/><stop offset="1" stop-color="#098c81"/></linearGradient>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b4ebea"/><stop offset="1" stop-color="#edffef"/></linearGradient>
+          <linearGradient id="arrow" x2=".7" y2="1"><stop stop-color="#16b199"/><stop offset="1" stop-color="#03806b"/></linearGradient>
+          <filter id="paper-shadow" x="-45%" y="-45%" width="200%" height="210%">
+            <feDropShadow dx="1" dy="5" stdDeviation="5" flood-color="#1e615c" flood-opacity=".15"/>
+          </filter>
+        </defs>
+        <path d="M51 83C-6 49 57 46 96 49m102 27c50-3 41-32 19-34" stroke="#8fc6be" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+        <path fill="#50b6a1" d="m56 18 2.5 7L66 28l-7.5 2.5L56 38l-2.5-7.5L46 28l7.5-3zM220 84l1.6 5 5 1.5-5 2-1.6 5-2-5-5-2 5-1.5z"/>
+        <circle cx="190" cy="17" r="3" fill="#8bd3bd"/><circle cx="76" cy="102" r="3" fill="#f4bc69"/><circle cx="25" cy="48" r="2.5" fill="#b1dbd4"/>
+        <g filter="url(#paper-shadow)">
+          <g transform="rotate(-14 105 65)">
+            <rect x="62" y="27" width="86" height="65" rx="8" fill="#fff" stroke="#d0e6df"/>
+            <rect x="68" y="33" width="74" height="53" rx="4" fill="url(#sky)"/>
+            <circle cx="83" cy="47" r="6" fill="#ffbf5b"/>
+            <path d="M68 74 82 61q4-4 9 0l25 25H72q-4 0-4-4z" fill="#6fceb2"/>
+            <path d="m80 86 34-34q4-4 8 0l20 20v14z" fill="url(#land)"/>
+          </g>
+          <g transform="rotate(10 156 60)">
+            <path fill="url(#sheet)" stroke="#c2dcd7" d="M127 12h43l21 21v53a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8Z"/>
+            <path d="M170 12v14a7 7 0 0 0 7 7h14" fill="#cde0eb"/>
+            <rect x="129" y="28" width="34" height="18" rx="4" fill="#ee6d5e"/>
+            <text x="146" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="12" fill="#fff">PDF</text>
+            <path d="M131 56h46m-46 9h38m-38 9h44" stroke="#bed4e1" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <circle cx="131" cy="88" r="23" fill="url(#arrow)" stroke="#fff" stroke-width="3"/>
+          <path d="M131 98V79m-8 8 8-8 8 8" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <h2>拖放图片或 PDF 到这里</h2>
+      <p class="limits">JPG、PNG、WebP、PDF<span></span>单个文件 ≤ 20 MB<span></span>每批最多 10 页</p>
+      <button id="choose" class="primary large"><i data-icon="upload"></i>选择文件</button>
+      <div class="mobile-safe"><i data-icon="shield"></i>文件仅在本机处理</div>
+    </div>
+    <article class="paper example">
+      <div class="panel-head">
+        <h2><i data-icon="table"></i>识别效果预览<span class="tag">示例数据</span></h2>
+        <button id="demo" class="plain link">用示例试一试<i data-icon="arrow"></i></button>
+      </div>
+      <div class="scroll">
+        <table aria-label="模拟单据预览">
+          <thead><tr><th>来源文件</th><th>单号</th><th>日期</th><th class="right">金额</th><th>复核状态</th></tr></thead>
+          <tbody>
+            <tr><td><span class="file"><i data-icon="photo"></i>回单_01.jpg</span></td><td>00172834</td><td>2026-12-16</td><td class="right">1,250.75</td><td><span class="status ok">已确认</span></td></tr>
+            <tr><td><span class="file"><i data-icon="pdf"></i>配送回单.pdf</span></td><td>KD-008526</td><td>2026-12-18</td><td class="right">1,680.50</td><td><span class="status ok">已确认</span></td></tr>
+            <tr><td><span class="file"><i data-icon="photo"></i>回单_03.jpg</span></td><td>00257813</td><td>2026-12-20</td><td class="right muted">—</td><td><span class="status warn">金额待核</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+  <section id="desk" hidden>
+    <div class="work-head">
+      <div>
+        <h1 id="work-title">单据复核</h1>
+        <p id="stat" aria-live="polite"></p>
+      </div>
+      <div class="row actions">
+        <button id="clear" class="plain"><i data-icon="trash"></i>清空</button>
+        <button id="add"><i data-icon="plus"></i><span>添加文件</span></button>
+        <button class="primary" id="export"><i data-icon="download"></i>导出 Excel</button>
+      </div>
+    </div>
+    <div class="panels">
+      <article id="original" class="paper">
+        <div class="panel-head">
+          <h2><i data-icon="scan"></i>原件预览</h2>
+          <div class="controls">
+            <button id="out" class="plain icon" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            <button id="fit" class="plain" title="恢复适合窗口大小">100%</button>
+            <button id="in" class="plain icon" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <button id="rotate" class="plain icon" title="向右旋转预览" aria-label="向右旋转预览"><i data-icon="rotate"></i></button>
+            <button id="expand" class="plain icon" title="全屏查看" aria-label="全屏查看"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div id="viewer">
+          <div id="stage"><div id="page"><img id="source" alt="当前单据原件" draggable="false"><div id="mark" hidden></div></div></div>
+        </div>
+        <div class="paper-foot">
+          <button class="plain icon" id="prev" aria-label="上一页"><i data-icon="left"></i></button>
+          <div><b id="position"></b><span id="filename"></span></div>
+          <button class="plain icon" id="next" aria-label="下一页"><i data-icon="right"></i></button>
+        </div>
+      </article>
+      <article class="paper" id="editor">
+        <div class="panel-head"><h2><i data-icon="edit"></i>核对字段</h2><span id="method"></span></div>
+        <div class="edit-body">
+          <div id="notice" hidden></div>
+          <div id="fields"></div>
+          <div id="duplicate" hidden></div>
+          <div id="hint" hidden></div>
+          <div class="form-actions">
+            <button id="text" class="plain link"><i data-icon="lines"></i>识别原文</button>
+            <button id="confirm" class="primary"></button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <article class="paper list">
+      <div class="panel-head"><h2><i data-icon="table"></i>单据清单</h2>
+        <label><input type="checkbox" id="filter"> 仅看未确认</label>
+      </div>
+      <div class="scroll">
+        <table aria-label="单据清单"><thead><tr><th>来源文件</th><th>单号</th><th>日期</th><th class="right">金额</th><th>复核状态</th><th>移除</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <div class="empty" hidden id="nothing">全部已确认，可导出 Excel。</div>
+    </article>
+  </section>
+</main>
+<footer>适用于印刷清晰、每页一张的单据。<span>识别结果请对照原件确认。</span></footer>
+<dialog id="busy" aria-labelledby="busy-title">
+  <div class="spinner"></div><h2 id="busy-title">正在读取单据</h2>
+  <p id="detail" aria-live="polite"></p><p id="processed"></p>
+  <button id="stop">停止处理</button>
+</dialog>
+<dialog id="modal" aria-labelledby="title">
+  <div class="modal-head"><h2 id="title"></h2><button class="plain icon" id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div id="body"></div>
+  <div class="modal-foot"><button id="cancel">取消</button><button id="accept" class="primary">确定</button></div>
+</dialog>
+<template id="guide">
+  <div class="guide">
+    <h3>1　选择单据</h3>
+    <p>可多选或拖放 JPG、PNG、WebP 和 PDF，也可粘贴截图。每个文件最多 20 MB，每批最多 10 页，可重复免费使用。多页 PDF 逐页处理，超出本批页数的部分会提示另行拆分。</p>
+    <h3>2　对照原件核实</h3>
+    <p>适合正向、清晰且带字段名称的中英文打印单据。点击输入框可定位识别位置。修改会取消本页的确认状态。单号保留开头的零，日期按年、月、日填写，金额按原币种填写两位小数。</p>
+    <p>手写、复杂表格、模糊照片或一页多张单据容易识错。图片每页最多读取 110 个文字区域。遇到无法核实的内容请先留空，重复单号请逐页核对。</p>
+    <h3>3　导出 Excel</h3>
+    <p>「已确认」只收录手动确认的单据。「复核记录」保留全部已读页面的识别值、当前值、来源和疑点。文件读取失败的页面不会写入表格。</p>
+    <h3>数据与隐私</h3>
+    <p>无需注册或付费。识别在浏览器中完成，文件和识别结果不会发送到服务器。刷新、清空或关闭页面会丢失当前工作，请先导出保存。建议使用新版 Chrome 或 Edge。</p>
+    <button id="licenses" class="plain link">下载开源组件许可</button>
+  </div>
+</template>
+<div id="drag" hidden><strong>松开即可添加文件</strong></div>
+<div id="toast" role="status" hidden></div>
+<!--EMBED-->
+<script>/*APP*/</script>
+</body>
+</html>

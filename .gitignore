@@ -1,0 +1,10 @@
+/node_modules/
+/.work/
+/dist/
+.env
+.env.*
+__pycache__/
+*.log
+*.xlsx
+.DS_Store
+Thumbs.db
