@@ -1,16 +1,19 @@
 # Slip Review
 
-[Try it in the browser](https://huxinchen.github.io/slip-review/) · [Download the offline ZIP](https://github.com/huxinchen/slip-review/releases/latest/download/SlipReview-offline.zip) · [中文说明](README.md)
+[![Star on GitHub](docs/star.svg)](https://github.com/huxinchen/slip-review)　If this tool helped, you can star it at the top right of the repository. Downloads are always available.
 
-Extract a reference number, date and amount from printed receipts and delivery slips, review them against the original and export an Excel workbook. The interface is in Simplified Chinese. The model reads Chinese and English text.
 
-[![A sample amount is missing its last digit. The original stays visible and the editable amount is left blank.](docs/review.png)](https://huxinchen.github.io/slip-review/)
+[Try it in the browser](https://huxinchen.github.io/slip-review/?lang=en) · [Download the offline ZIP](https://github.com/huxinchen/slip-review/releases/latest/download/SlipReview-offline.zip) · [中文说明](README.md)
+
+Extract a reference number, date and amount from printed receipts and delivery slips, review them against the original and export an Excel workbook. Use **EN** or **中文** to switch languages. Workbook headings follow your selection. The model reads Chinese and English text.
+
+[![A sample amount is missing its last digit. The original stays visible and the editable amount is left blank.](docs/review.png)](https://huxinchen.github.io/slip-review/?lang=en)
 
 ## Try a document
 
-1. Select **选择文件** to open JPG, PNG, WebP or PDF files, or drag them into the page. Use **用示例试一试** for three synthetic examples.
-2. Compare the fields with the original. **定位** highlights the source region when available. Leave an unreadable amount blank until you can verify it. **确认并继续** confirms the page and advances to the next one.
-3. Select **导出 Excel**. The first worksheet contains confirmed records only. The review worksheet includes all successfully read pages, source filenames, page numbers, extracted values, edits and review flags.
+1. Select **Choose files** to open JPG, PNG, WebP or PDF files, or drag them into the page. Use **Try sample** for three synthetic examples.
+2. Compare the fields with the original. **Locate** highlights the source region when available. Leave an unreadable amount blank until you can verify it. **Confirm & next** confirms the page and advances to the next one.
+3. Select **Export Excel**. The first worksheet contains confirmed records only. The review worksheet includes all successfully read pages, source filenames, page numbers, extracted values, edits and review flags.
 
 The last sample shows `2875.4`. The missing digit could change the amount, so the app leaves the field blank. The simulated follow-up provides `2875.46` for manual entry. Leading zeros in identifiers survive export.
 

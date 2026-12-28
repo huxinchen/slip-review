@@ -1,4 +1,4 @@
-单据复核免费试用版
+单据复核免费试用版 1.0.1
 
 解压后，用新版 Chrome 或 Edge 打开「单据复核_免费试用.html」。
 无需安装、注册、付费或联网。文件和识别结果只在当前浏览器中处理。
@@ -22,3 +22,11 @@
 建议使用排版清楚、方向端正、每页一张的中英文印刷单据。
 复杂表格、手写或模糊照片可能漏读或识错，请以原件为准。
 只处理有权使用的资料。原文件不会被改动。刷新、清空或关闭页面前请先导出保存。
+
+支持项目 · Support the project
+右上角的 Star 可打开 GitHub 仓库，下载与使用无需点赞。浏览器仅为此提示保存已显示标记。离线使用时可以直接关闭。
+The Star link opens GitHub. Downloads and use are free without starring. The browser remembers if the invitation has been shown. You can dismiss it while offline.
+
+点击右上角 EN 或中文切换语言，Excel 表头随界面切换。
+Quick start
+Open the HTML in a recent Chrome or Edge browser. Select EN, then Choose files or Try sample. Check each ID, date and amount against the original before confirming. Export Excel saves confirmed entries and a full review log. Export before closing the page.

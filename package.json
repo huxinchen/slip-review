@@ -1,6 +1,6 @@
 {
   "name": "slip-review",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browser-based receipt OCR, manual review and Excel export. Works offline.",
   "license": "MIT",
   "repository": "github:huxinchen/slip-review",

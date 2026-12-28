@@ -43,7 +43,7 @@ pack('pdfworker',read(pdf+'build/pdf.worker.min.mjs'));
 const resources={};
 const notes=[
   '单据复核免费试用版',
-  'Slip Review 1.0.0 (https://github.com/huxinchen/slip-review)',
+  'Slip Review 1.0.1 (https://github.com/huxinchen/slip-review)',
   txt('LICENSE'),
   'PaddleOCR PP-OCRv4 (models and dictionary from RapidOCR 1.4.4) — Apache 2.0',
   'https://github.com/PaddlePaddle/PaddleOCR',

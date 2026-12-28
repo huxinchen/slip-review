@@ -242,3 +242,12 @@ dialog p,pre{color:#475c60;font-size:14px;line-height:1.8;white-space:pre-wrap;o
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}
 }
+.top-actions{gap:12px}
+.top-actions .safe{margin-right:0}
+footer a{color:var(--g);font-weight:600}
+@media(max-width:770px){.top-actions .safe{display:none}}
+@media(max-width:470px){.brand small,.top-actions button .ico{display:none}.top-actions{gap:6px}.brand{gap:5px;font-size:17px}.brand>svg{width:28px}.top-actions button{padding:4px;font-size:12px}}
+@media(max-width:380px){.brand>svg{display:none}.brand{font-size:15px}.top-actions{gap:3px}}
+html:lang(en) .actions{flex-wrap:wrap}
+html:lang(en) .brand{white-space:nowrap}
+@media(max-width:560px){html:lang(en) .intro h1{font-size:clamp(26px,7vw,36px)}html:lang(en) .brand small{display:none}}

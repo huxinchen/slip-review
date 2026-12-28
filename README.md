@@ -9,11 +9,16 @@
   <a href="https://github.com/huxinchen/slip-review/actions/workflows/checks.yml"><img alt="构建与浏览器测试" src="https://github.com/huxinchen/slip-review/actions/workflows/checks.yml/badge.svg?branch=main"></a>
 </div>
 
+[![在 GitHub 上点 Star](docs/star.svg)](https://github.com/huxinchen/slip-review)　如果这个工具帮到了你，欢迎点击仓库右上角的 Star。下载和使用无需点赞。
+
+
 **金额只读到 `2875.4`，最后一位是多少？** 这张模拟回单的末位被遮挡。工具保留原识别值，把金额留空。拿到清晰的补拍后，再由你输入 `2875.46`。编号 `00257813` 的两个前导零也会保留到 Excel。
 
 [![在单据复核中对照一张模拟回单，金额末位缺失，右侧金额栏留空。](docs/review.png)](https://huxinchen.github.io/slip-review/)
 
 ## 试用自己的单据
+
+点击顶部的 **EN** 或 **中文** 切换语言。导出的 Excel 表头会跟随界面语言，原件和录入值保持不变。
 
 1. 打开[在线版](https://huxinchen.github.io/slip-review/)，选择 JPG、PNG、WebP 或 PDF。也可以拖放文件、粘贴截图，或点击「用示例试一试」。
 2. 对照原件核对三个字段。点击「定位」可查看识别位置。核实后逐页确认，遇到重复单号时自行决定是否保留。

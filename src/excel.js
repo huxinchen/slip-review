@@ -1,5 +1,6 @@
 // Two fixed OOXML record layouts. Keep all input strings literal, including
 // text starting with an equals sign, and only emit typed validated numbers.
+import {en,tr} from './locale.js';
 import {zipSync,strToU8} from 'fflate';
 import {columns,validate,rowStatus,issues,duplicatePeers} from './fields.js';
 
@@ -25,7 +26,7 @@ function amountCell(v) {
 function confirmedLine(row,rows){
   const {id,date,amount}=row.values;
   return [literal(validate('id',id)),dateCell(date),amountCell(amount),
-    cell(row.name),cell(row.page),cell(duplicatePeers(row,rows).length?'有同号单据':'')];
+    cell(row.name),cell(row.page),cell(duplicatePeers(row,rows).length?tr('有同号单据'):'')];
 }
 function auditLine(row,rows){
   const {id,date,amount}=row.values;
@@ -35,12 +36,12 @@ function auditLine(row,rows){
     return [original.reason?name+'原值需核对':'',diff?name+'已编辑':''].filter(Boolean);
   });
   const reasons=[...new Set([...issues(row,rows),...notes,row.notice].filter(Boolean))];
-  return [cell(row.name),cell(row.page),cell(rowStatus(row,rows)),literal(id),dateCell(date),amountCell(amount),
-    ...columns.map(([k])=>literal(row.fields[k].raw)),cell(reasons.join('，')),cell(row.method)];
+  return [cell(row.name),cell(row.page),cell(tr(rowStatus(row,rows))),literal(id),dateCell(date),amountCell(amount),
+    ...columns.map(([k])=>literal(row.fields[k].raw)),cell(reasons.map(tr).join(en?', ':'，')),cell(tr(row.method))];
 }
 function sheet(headers,widths,records){
   const end=letter(headers.length-1)+(records.length+1);
-  const rows=[headers.map(s=>cell(s,1)),...records].map((row,i)=>{
+  const rows=[headers.map(s=>cell(tr(s),1)),...records].map((row,i)=>{
     let lines=1;
     const cells=row.map(({v,s},j)=>{
       const ref=letter(j)+(i+1);
@@ -82,7 +83,7 @@ export function workbook(rows){
     <Default Extension="xml" ContentType="application/xml"/>
     ${[['workbook','sheet.main'],['styles','styles'],['worksheets/sheet1','worksheet'],['worksheets/sheet2','worksheet']].map(([name,type])=>`<Override PartName="/xl/${name}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.${type}+xml"/>`).join('')}</Types>`,
     '_rels/.rels':relations([['officeDocument','xl/workbook.xml']]),
-    'xl/workbook.xml':`<workbook xmlns="${ns}" xmlns:r="${rel}"><bookViews><workbookView activeTab="${good.length?0:1}"/></bookViews><sheets><sheet name="已确认" sheetId="1" r:id="rId1"/><sheet name="复核记录" sheetId="2" r:id="rId2"/></sheets></workbook>`,
+    'xl/workbook.xml':`<workbook xmlns="${ns}" xmlns:r="${rel}"><bookViews><workbookView activeTab="${good.length?0:1}"/></bookViews><sheets><sheet name="${tr('已确认')}" sheetId="1" r:id="rId1"/><sheet name="${tr('复核记录')}" sheetId="2" r:id="rId2"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':relations([['worksheet','worksheets/sheet1.xml'],['worksheet','worksheets/sheet2.xml'],['styles','styles.xml']]),
     'xl/styles.xml':styles,
     'xl/worksheets/sheet1.xml':sheet(['单号','日期','金额（原币）','来源文件','页码','提示'],[25,17,24,34,10,22],good.map(r=>confirmedLine(r,rows))),

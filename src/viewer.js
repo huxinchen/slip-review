@@ -1,3 +1,4 @@
+import {tr} from './locale.js';
 const get=id=>document.getElementById(id);
 const viewer=get('viewer'),page=get('page'),stage=get('stage'),mark=get('mark');
 let current, zoom=1, angle=0, drag;
@@ -42,7 +43,7 @@ export function highlight(box){
 function expand(yes){
   get('original').classList.toggle('full',yes);
   document.body.classList.toggle('expanded',yes);
-  const label=yes?'退出全屏':'全屏查看';
+  const label=tr(yes?'退出全屏':'全屏查看');
   get('expand').setAttribute('aria-label',label);
   get('expand').title=label;
   zoom=1;

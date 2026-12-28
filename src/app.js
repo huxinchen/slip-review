@@ -1,3 +1,5 @@
+import {en,tr as t,installLanguage} from './locale.js';
+import { inviteAfterExport } from './star.js';
 import {pages,LIMIT,shutdown} from './reader.js';
 import {columns,validate,inputError,duplicatePeers,rowStatus} from './fields.js';
 import {showSource,highlight} from './viewer.js';
@@ -20,14 +22,14 @@ initIcons();
 let rows=[],active=0,samples=false,dirty=false,job,timer;
 const current=()=>rows[active];
 const confirmed=()=>rows.filter(r=>r.confirmed).length;
-const filename=r=>r.name+(r.type==='pdf'?`　第 ${r.page} 页`:'');
+const filename=r=>r.name+(r.type==='pdf'?en?` · Page ${r.page}`:`　第 ${r.page} 页`:'');
 const duplicate=r=>duplicatePeers(r,rows).length>0;
 const modal=$('modal');
 function dialog(title,body,ok='知道了',ask=false){
-  $('title').textContent=title;
-  $('body').replaceChildren(typeof body==='string'?node('p','',body):body);
+  $('title').textContent=t(title);
+  $('body').replaceChildren(typeof body==='string'?node('p','',t(body)):body);
   $('cancel').hidden=!ask;
-  $('accept').textContent=ok;
+  $('accept').textContent=t(ok);
   // A native close event can arrive after the next dialog has already opened.
   // Settle this decision in the click or Escape handler that owns it.
   return new Promise(resolve=>{
@@ -45,13 +47,13 @@ function dialog(title,body,ok='知道了',ask=false){
 $('help').onclick=()=>{
   dialog('使用说明',$('guide').content.cloneNode(true));
   $('licenses').onclick=async()=>{
-    try{save(new Blob([await asset('notices')],{type:'text/plain;charset=utf-8'}),'开源组件许可.txt');}
-    catch{$('licenses').textContent='下载失败，请重试';}
+    try{save(new Blob([await asset('notices')],{type:'text/plain;charset=utf-8'}),en?'Licenses.txt':'开源组件许可.txt');}
+    catch{$('licenses').textContent=t('下载失败，请重试');}
   };
 };
 function toast(text){
   clearTimeout(timer);
-  msg('toast',text);
+  msg('toast',t(text));
   timer=setTimeout(()=>msg('toast',''),3100);
 }
 function notices(messages=[]){
@@ -82,11 +84,11 @@ function updateTable(){
     }
     const status=node('td');
     const text=rowStatus(r,rows);
-    status.append(node('span','status '+(r.confirmed?'ok':text==='待复核'?'warn':'wait'),text));
-    if(duplicate(r))status.append(node('small','repeat','同号'));
+    status.append(node('span','status '+(r.confirmed?'ok':text==='待复核'?'warn':'wait'),t(text)));
+    if(duplicate(r))status.append(node('small','repeat',t('同号')));
     const del=node('button','plain icon remove');
     del.append(icon('trash'));
-    del.title='移除 '+filename(r);
+    del.title=t('移除')+' '+filename(r);
     del.setAttribute('aria-label',del.title);
     const end=node('td');
     end.append(del);
@@ -98,24 +100,24 @@ function updateTable(){
 
 function refresh(){
   const row=current();
-  $('stat').textContent=`共 ${rows.length} 页　已确认 ${confirmed()} 页　未确认 ${rows.length-confirmed()} 页`;
+  $('stat').textContent=en?`Pages ${rows.length} · Confirmed ${confirmed()} · Pending ${rows.length-confirmed()}`:`共 ${rows.length} 页　已确认 ${confirmed()} 页　未确认 ${rows.length-confirmed()} 页`;
   for(const [key] of columns){
     const inp=$('field-'+key),field=row.fields[key];
     const err=inputError(key,inp.value);
     inp.classList.toggle('invalid',!!err);
     inp.setAttribute('aria-invalid',String(!!err));
     const changed=field.value!==inp.value;
-    let summary=field.raw?'原识别值　'+field.raw:'';
-    if(err)summary=[summary,(!inp.value&&field.reason)||err].filter(Boolean).join('　');
-    else if(changed)summary=summary?summary+'　已编辑':'已手动填写';
+    let summary=field.raw?(en?'Original  ':'原识别值　')+field.raw:'';
+    if(err)summary=[summary,t((!inp.value&&field.reason)||err)].filter(Boolean).join('　');
+    else if(changed)summary=summary?summary+(en?' · Edited':'　已编辑'):en?'Manual entry':'已手动填写';
     msg('raw-'+key,summary);
     $('raw-'+key).classList.toggle('problem',!!err);
   }
   const peers=duplicatePeers(row,rows);
-  msg('duplicate',peers.length?`单号与第 ${peers.map(p=>rows.indexOf(p)+1).join('、')} 份单据相同，请核对是否重复。`:'');
+  msg('duplicate',peers.length?en?`Same ID as document ${peers.map(p=>rows.indexOf(p)+1).join(', ')}. Check for duplicates.`:`单号与第 ${peers.map(p=>rows.indexOf(p)+1).join('、')} 份单据相同，请核对是否重复。`:'');
   const button=$('confirm');
-  if(row.confirmed)button.replaceChildren(icon('check'),'已确认');
-  else button.replaceChildren(confirmed()+1===rows.length?'确认本页':'确认并继续',icon(confirmed()+1===rows.length?'check':'arrow'));
+  if(row.confirmed)button.replaceChildren(icon('check'),t('已确认'));
+  else button.replaceChildren(t(confirmed()+1===rows.length?'确认本页':'确认并继续'),icon(confirmed()+1===rows.length?'check':'arrow'));
   button.disabled=row.confirmed;
   updateTable();
 }
@@ -167,13 +169,13 @@ function render(jump=false){
     $('filename').textContent='';msg('notice','');msg('duplicate','');msg('hint','');
     return;
   }
-  $('work-title').textContent=samples?'复核示例单据':'复核单据';
-  $('add').querySelector('span').textContent=samples?'上传自己的文件':'添加文件';
+  $('work-title').textContent=t(samples?'复核示例单据':'复核单据');
+  $('add').querySelector('span').textContent=t(samples?'上传自己的文件':'添加文件');
   $('add').disabled=!samples && rows.length>=LIMIT;
   $('position').textContent=(active+1)+' / '+rows.length;
   $('filename').textContent=filename(row);
   $('filename').title=filename(row);
-  $('method').textContent=row.method;
+  $('method').textContent=t(row.method);
   $('prev').disabled=active===0;
   $('next').disabled=active===rows.length-1;
   $('text').disabled=!row.text;
@@ -181,8 +183,8 @@ function render(jump=false){
     $('field-'+key).value=row.values[key];
     $('locate-'+key).hidden=!row.fields[key].box;
   }
-  msg('notice',row.notice);
-  msg('hint',samples && row.name==='回单_03.jpg'?'模拟补拍显示金额为 2875.46，请手动填写。':'');
+  msg('notice',t(row.notice));
+  msg('hint',samples && row.name==='回单_03.jpg'?t('模拟补拍显示金额为 2875.46，请手动填写。'):'');
   highlight(null);
   refresh();
   if(jump)window.scrollTo(0,0);
@@ -211,6 +213,7 @@ $('confirm').onclick=async()=>{
   const next=pending<0?rows.findIndex(r=>!r.confirmed):pending;
   if(next<0){
     render();toast('全部已确认，可以导出 Excel');
+    inviteAfterExport();
   }else{
     select(next,true);toast('本页已确认，已切换到下一张');
   }
@@ -219,14 +222,17 @@ $('export').onclick=async()=>{
   const n=confirmed();
   if(n<rows.length){
     const note=n?`「已确认」将写入 ${n} 行。`:'当前还没有确认单据，「已确认」工作表将为空。';
-    if(!await dialog(`还有 ${rows.length-n} 页未确认`,note+`「复核记录」会保留全部 ${rows.length} 页，方便继续核对。`,'导出复核表',true))return;
+    const title=en?`Pending pages · ${rows.length-n}`:`还有 ${rows.length-n} 页未确认`;
+    const body=en?`Confirmed rows · ${n}. The review log will include all ${rows.length} pages.`:note+`「复核记录」会保留全部 ${rows.length} 页，方便继续核对。`;
+    if(!await dialog(title,body,'导出复核表',true))return;
   }
   const stamp=new Date();
   const name=[stamp.getFullYear(),stamp.getMonth()+1,stamp.getDate()].map(v=>String(v).padStart(2,'0')).join('');
   try{
-    save(workbook(rows),(samples?'示例_':'')+'单据复核_'+name+'.xlsx');
+    save(workbook(rows),(samples?(en?'Sample_':'示例_'):'')+(en?'SlipReview_':'单据复核_')+name+'.xlsx');
     dirty=false;
     toast('已生成 Excel，请查看浏览器下载列表');
+    inviteAfterExport();
   }catch(e){
     console.warn(e);dialog('未能导出','请检查浏览器的下载权限后重试，当前复核内容仍保留在页面内。');
   }
@@ -249,7 +255,7 @@ $('rows').onclick=async e=>{
   if(!tr)return;
   const idx=Number(tr.dataset.index);
   if(!e.target.closest('.remove'))return select(idx,true);
-  if(!await dialog('移除本页？',`${filename(rows[idx])} 将从清单中移除，原始文件不受影响。`,'移除',true))return;
+  if(!await dialog('移除本页？',en?`Remove ${filename(rows[idx])} from the list? The original file will remain intact.`:`${filename(rows[idx])} 将从清单中移除，原始文件不受影响。`,'移除',true))return;
   URL.revokeObjectURL(rows[idx].url);
   rows.splice(idx,1);
   if(!rows.length){clearAll();return;}
@@ -274,9 +280,9 @@ async function start(selected,demo=false){
   const first=rows.length;
   const busy=$('busy');
   $('stop').disabled=false;
-  $('busy-title').textContent='正在读取单据';
-  $('detail').textContent=demo?'正在打开示例文件':'正在准备文件';
-  $('processed').textContent='文件仅在本机处理';
+  $('busy-title').textContent=t('正在读取单据');
+  $('detail').textContent=t(demo?'正在打开示例文件':'正在准备文件');
+  $('processed').textContent=t('文件仅在本机处理');
   busy.showModal();
   notices();
   try{
@@ -284,27 +290,27 @@ async function start(selected,demo=false){
     for(let i=0;i<files.length;i++){
       if(signal.aborted)break;
       if(rows.length>=LIMIT){
-        errors.push(`本批已达到 ${LIMIT} 页上限，另有 ${files.length-i} 个文件未读取，请分批试用。`);break;
+        errors.push(en?`Page limit reached. Files left to process in a new batch · ${files.length-i}`:`本批已达到 ${LIMIT} 页上限，另有 ${files.length-i} 个文件未读取，请分批试用。`);break;
       }
       const file=files[i];
-      $('busy-title').textContent=`正在读取第 ${i+1} / ${files.length} 个文件`;
-      const report=s=>{$('detail').textContent=file.name+'\n'+s;};
-      const warn=s=>errors.push(file.name+'　'+s);
+      $('busy-title').textContent=en?`Reading file ${i+1} / ${files.length}`:`正在读取第 ${i+1} / ${files.length} 个文件`;
+      const report=s=>{$('detail').textContent=file.name+'\n'+t(s);};
+      const warn=s=>errors.push(file.name+'　'+t(s));
       report('正在打开文件');
       try{
         for await(const row of pages(file,LIMIT-rows.length,signal,report,warn)){
           if(signal.aborted){URL.revokeObjectURL(row.url);break;}
           rows.push(row);
-          $('processed').textContent=`本次已读取 ${rows.length-first} 页`;
+          $('processed').textContent=en?`Pages read · ${rows.length-first}`:`本次已读取 ${rows.length-first} 页`;
         }
       }catch(e){
         if(!signal.aborted)warn(e.message||'文件读取失败');
       }
     }
   }catch(e){
-    if(!signal.aborted)errors.push('无法加载组件，请检查页面是否完整后重试。');
+    if(!signal.aborted)errors.push(t('无法加载组件，请检查页面是否完整后重试。'));
   }finally{
-    if(signal.aborted)errors.push(`已停止，本次保留 ${rows.length-first} 个已读取页面。`);
+    if(signal.aborted)errors.push(en?`Stopped. Pages retained · ${rows.length-first}`:`已停止，本次保留 ${rows.length-first} 个已读取页面。`);
     if(rows.length>first){active=first;samples=demo;dirty=true;$('filter').checked=false;}
     busy.close();
     job=null;
@@ -315,7 +321,7 @@ async function start(selected,demo=false){
   }
 }
 function stop(){
-  if(job){$('stop').disabled=true;$('detail').textContent='正在停止';job.abort();}
+  if(job){$('stop').disabled=true;$('detail').textContent=t('正在停止');job.abort();}
 }
 $('busy').oncancel=e=>{e.preventDefault();stop();};
 $('stop').onclick=stop;
@@ -345,8 +351,9 @@ window.addEventListener('paste',e=>{
   if(!e.clipboardData.files.length||job||modal.open)return;
   e.preventDefault();start([...e.clipboardData.files]);
 });
+installLanguage(render);
 if(location.protocol==='file:' && !$('asset-examples')){
-  notices(['当前打开的是网站部署文件。请通过网站地址访问，或使用客户试用包里的单文件离线版。']);
+  notices([en?'Use a web server for this build or open the standalone offline HTML file.':'当前打开的是网站部署文件。请通过网站地址访问，或使用客户试用包里的单文件离线版。']);
   $('choose').disabled=$('demo').disabled=true;
   $('drop').onclick=null;
 }
